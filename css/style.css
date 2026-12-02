@@ -158,76 +158,120 @@ a:focus-visible {
   color: transparent;
 }
 
-/* ── route: roles on a rail line ──────────────────────────── */
-.route {
-  isolation: isolate;
+/* ── service record: roles in a ruled register, each change rubber-stamped ─ */
+.svc {
+  filter: drop-shadow(0 1px 0 rgba(20, 30, 30, 0.3)) drop-shadow(0 calc(10 * var(--px)) calc(10 * var(--px)) rgba(8, 24, 24, 0.45));
 }
 
-.route ol {
+.svc-page {
+  padding: calc(16 * var(--px)) calc(20 * var(--px)) calc(18 * var(--px));
+  background: var(--grain), #f4edd8;
+  border-top: calc(5 * var(--px)) solid var(--airmail);
+  transform: rotate(-1.4deg);
+}
+
+.svc-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font: 800 calc(14 * var(--px)) / 1 var(--sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--airmail);
+}
+
+.svc-h span {
+  font: 700 calc(12 * var(--px)) / 1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+.svc-sub {
+  margin-top: calc(5 * var(--px));
+  font: 400 calc(13 * var(--px)) / 1 var(--mono);
+  color: var(--ink-2);
+}
+
+.svc table {
+  width: 100%;
+  margin-top: calc(12 * var(--px));
+  border-collapse: collapse;
+}
+
+.svc th {
+  padding: 0 calc(8 * var(--px)) calc(6 * var(--px)) 0;
+  border-bottom: 1.5px solid rgba(43, 74, 139, 0.7);
+  font: 700 calc(11 * var(--px)) / 1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--airmail);
+}
+
+.svc td {
+  height: calc(50 * var(--px));
+  padding: 0 calc(8 * var(--px)) 0 0;
+  border-bottom: 1px solid rgba(43, 74, 139, 0.3);
+}
+
+.svc td:first-child,
+.svc th:first-child {
+  width: calc(62 * var(--px));
+  border-right: 1px solid rgba(43, 74, 139, 0.3);
+}
+
+.svc td:first-child {
+  font: 700 calc(15 * var(--px)) / 1 var(--mono);
+  color: var(--ink-2);
+}
+
+.svc td:nth-child(2),
+.svc th:nth-child(2) {
+  padding-left: calc(12 * var(--px));
+}
+
+.svc td:nth-child(2) {
+  font: 400 calc(16 * var(--px)) / 1.15 var(--mono);
+  white-space: nowrap;
+}
+
+.svc .cur td:nth-child(2) {
+  font-weight: 700;
+}
+
+.svc td:last-child,
+.svc th:last-child {
   position: relative;
-  padding-left: calc(42 * var(--px));
+  width: calc(90 * var(--px));
 }
 
-.route ol::before {
-  content: "";
+/* the rubber stamp: inked (rough edge), printed into the paper */
+.rs {
   position: absolute;
-  left: calc(9 * var(--px));
-  top: calc(12 * var(--px));
-  bottom: calc(30 * var(--px));
-  width: calc(12 * var(--px));
-  transform-origin: 50% 100%;
-  --rail: var(--ink);
-  background:
-    linear-gradient(90deg, var(--rail) 0 2px, transparent 2px calc(100% - 2px), var(--rail) calc(100% - 2px)),
-    repeating-linear-gradient(180deg, transparent 0 calc(5 * var(--px)), color-mix(in srgb, var(--rail) 60%, transparent) calc(5 * var(--px)) calc(7 * var(--px)));
+  left: calc(2 * var(--px));
+  top: 50%;
+  width: calc(72 * var(--px));
+  height: calc(72 * var(--px));
+  margin-top: calc(-36 * var(--px));
+  color: var(--sindoor);
+  opacity: 0.86;
+  filter: url(#ink);
+  mix-blend-mode: multiply;
 }
 
-.route li {
-  position: relative;
-  padding-bottom: calc(14 * var(--px));
+tr:nth-child(1) .rs {
+  color: var(--airmail);
+  translate: calc(4 * var(--px)) 0;
+  transform: rotate(8deg);
 }
 
-.route li:last-child {
-  padding-bottom: 0;
+tr:nth-child(2) .rs {
+  translate: calc(14 * var(--px)) 0;
+  transform: rotate(-6deg);
 }
 
-.route li::before {
-  content: "";
-  position: absolute;
-  left: calc(-39 * var(--px));
-  top: calc(4 * var(--px));
-  width: calc(17 * var(--px));
-  height: calc(17 * var(--px));
-  border-radius: 50%;
-  background: var(--paper);
-  border: calc(3 * var(--px)) solid var(--ink);
-}
-
-.route li[aria-current]::before {
-  background: var(--haldi);
-  box-shadow: 0 0 0 calc(5 * var(--px)) rgba(231, 165, 50, 0.35);
-}
-
-.when {
-  display: block;
-  font: 700 calc(15 * var(--px)) / 1.1 var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--ink-3);
-}
-
-[aria-current] .when {
-  color: var(--sindoor-ink);
-}
-
-.role {
-  display: block;
-  margin-top: calc(3 * var(--px));
-  font: 600 calc(22 * var(--px)) / 1.15 var(--sans);
-  font-variation-settings: "wdth" 90;
-}
-
-[aria-current] .role {
-  font-weight: 800;
+tr:nth-child(3) .rs {
+  transform: rotate(-13deg);
 }
 
 /* ── the letter (an airmail sheet in the scene) ───────────── */
@@ -664,26 +708,45 @@ a:focus-visible {
     font-size: 16px;
   }
 
-  .home .sheet .route {
-    margin-top: 30px;
+  .home .sheet .svc {
+    margin-top: 34px;
   }
 
-  .home .sheet .route::before {
-    content: "Route · McKinsey";
-    display: flex;
-    margin-bottom: 14px;
-    font: 700 11px / 1 var(--sans);
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--ink-3);
+  .svc-page {
+    padding: 14px 14px 16px;
+    transform: rotate(-0.8deg);
   }
 
-  .home .sheet .when {
-    font-size: 13px;
+  .svc td:first-child,
+  .svc th:first-child {
+    width: 48px;
   }
 
-  .home .sheet .role {
-    font-size: 19px;
+  .svc td:nth-child(2),
+  .svc th:nth-child(2) {
+    padding-left: 8px;
+  }
+
+  .svc td:nth-child(2) {
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .svc td:last-child,
+  .svc th:last-child {
+    width: 58px;
+    padding: 0;
+  }
+
+  .svc th:last-child {
+    font-size: 0; /* the stamps say it */
+  }
+
+  .rs {
+    left: -8px;
+    width: 58px;
+    height: 58px;
+    margin-top: -29px;
   }
 
   .home .sheet .stamps {
@@ -817,46 +880,6 @@ a:focus-visible {
     left: calc(var(--x) / 1672 * 100%);
     top: calc(var(--y) / 941 * 100%);
     width: calc(var(--w) / 1672 * 100%);
-  }
-
-  /* route in cream on the sky, on its own shade */
-  .home .route {
-    color: var(--card);
-  }
-
-  .home .route::before {
-    content: "";
-    position: absolute;
-    inset: calc(-30 * var(--px)) calc(-46 * var(--px)) calc(-28 * var(--px)) calc(-40 * var(--px));
-    z-index: -1;
-    background: radial-gradient(closest-side, rgba(10, 32, 32, 0.78), rgba(10, 32, 32, 0.55) 55%, rgba(10, 32, 32, 0));
-    filter: blur(8px);
-  }
-
-  .home .route ol::before {
-    --rail: var(--card);
-  }
-
-  .home .route li::before {
-    background: var(--sky-deep);
-    border-color: var(--card);
-  }
-
-  .home .route li[aria-current]::before {
-    background: var(--haldi);
-    border-color: var(--haldi);
-  }
-
-  .home .when {
-    color: rgba(251, 244, 228, 0.85);
-  }
-
-  .home [aria-current] .when {
-    color: var(--haldi);
-  }
-
-  .home .role {
-    text-shadow: 0 1px 2px rgba(0, 20, 20, 0.5);
   }
 
   /* the letter becomes an airmail sheet laid on the cloud */
@@ -1149,35 +1172,8 @@ a:focus-visible {
     animation: none;
   }
 
-  .play .route ol::before {
-    animation: draw 0.5s 0.65s var(--out) both;
-  }
-
-  .play .route li {
-    animation: fade 0.3s ease-out both;
-  }
-
-  .play .route li::before {
-    animation: pop 0.3s var(--place) both;
-  }
-
-  .play .route li:nth-child(3),
-  .play .route li:nth-child(3)::before {
-    animation-delay: 0.7s;
-  }
-
-  .play .route li:nth-child(2),
-  .play .route li:nth-child(2)::before {
-    animation-delay: 0.85s;
-  }
-
-  .play .route li:nth-child(1),
-  .play .route li:nth-child(1)::before {
-    animation-delay: 1s;
-  }
-
-  .play .route li[aria-current]::before {
-    animation: pop 0.3s 1s var(--place) both, glow 1.1s 1.15s ease-out;
+  .play .svc {
+    animation: placed 0.55s 0.6s var(--place) both;
   }
 
   .play .letter {
@@ -1213,6 +1209,27 @@ a:focus-visible {
   }
 }
 
+/* rubber stamps go down one by one on every load, not just the first visit */
+@media (min-width: 1100px) and (min-aspect-ratio: 155/100) and (max-aspect-ratio: 215/100) {
+  .rs {
+    animation: stamp 0.32s var(--place) both;
+  }
+
+  tr:nth-child(1) .rs { animation-delay: 0.35s; }
+  tr:nth-child(2) .rs { animation-delay: 0.6s; }
+  tr:nth-child(3) .rs { animation-delay: 0.85s; }
+
+  .play tr:nth-child(1) .rs { animation-delay: 1.3s; }
+  .play tr:nth-child(2) .rs { animation-delay: 1.55s; }
+  .play tr:nth-child(3) .rs { animation-delay: 1.8s; }
+}
+
+@keyframes stamp {
+  0% { opacity: 0; scale: 1.4; }
+  60% { opacity: 0.9; }
+  100% { opacity: 0.86; scale: 1; }
+}
+
 @keyframes veil {
   from { opacity: 1; }
   to { opacity: 0; }
@@ -1236,20 +1253,6 @@ a:focus-visible {
 @keyframes register {
   from { opacity: 0; transform: translate(calc(7 * var(--px)), calc(-5 * var(--px))); }
   to { opacity: 1; transform: none; }
-}
-
-@keyframes draw {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
-
-@keyframes pop {
-  from { transform: scale(0); }
-  to { transform: scale(1); }
-}
-
-@keyframes glow {
-  40% { box-shadow: 0 0 0 calc(14 * var(--px)) rgba(231, 165, 50, 0.18); }
 }
 
 @keyframes placed {
@@ -1286,7 +1289,7 @@ a:focus-visible {
   }
 }
 
-/* ── scroll reveal (reveal.js): postcards, and stamps + ticket on the sheet ─ */
+/* ── scroll reveal (reveal.js): postcards; stamps, ticket and register on the sheet ─ */
 @keyframes reveal {
   from { opacity: 0; translate: 0 8px; }
   to { opacity: 1; translate: 0 0; }
@@ -1309,4 +1312,17 @@ a:focus-visible {
   .reveal-ready .home .reveal.in:not(.now) {
     animation: reveal 0.5s var(--out) both;
   }
+
+  /* on the sheet the stamps wait until the register is in view */
+  .reveal-ready .svc:not(.in) .rs {
+    opacity: 0;
+  }
+
+  .reveal-ready .svc.in .rs {
+    animation: stamp 0.32s var(--place) both;
+  }
+
+  .reveal-ready .svc.in tr:nth-child(1) .rs { animation-delay: 0.45s; }
+  .reveal-ready .svc.in tr:nth-child(2) .rs { animation-delay: 0.7s; }
+  .reveal-ready .svc.in tr:nth-child(3) .rs { animation-delay: 0.95s; }
 }

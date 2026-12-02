@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Global site tag (gtag.js) - Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2F30LMGPVR"></script>
     <script>
@@ -12,6 +12,15 @@
       }
       gtag("js", new Date());
       gtag("config", "G-2F30LMGPVR");
+    </script>
+    <!-- arrival plays once per session, never with reduced motion -->
+    <script>
+      try {
+        if (!sessionStorage.getItem("arrived:/") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          document.documentElement.classList.add("play");
+          sessionStorage.setItem("arrived:/", "1");
+        }
+      } catch (e) {}
     </script>
 
     <title>Ritvik Mahajan | Software Engineer II, McKinsey & Company</title>
@@ -54,107 +63,132 @@
       }
     </script>
     <link rel="shortcut icon" href="https://s3.ap-south-1.amazonaws.com/rm17.work/favicon.ico" type="image/x-icon" />
-    <meta name="theme-color" content="#3d3c3a" />
+    <meta name="theme-color" content="#2a6562" />
 
+    <link rel="preload" as="image" href="img/plates/plate-06.avif" type="image/avif" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Courier+Prime:wght@400;700&family=Nanum+Pen+Script&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Courier+Prime:wght@400;700&family=Nanum+Pen+Script&family=Rozha+One&display=swap"
       rel="stylesheet"
     />
+    <!-- one Kannada word on the phone dateline: subset to just those glyphs -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@600&text=%E0%B2%AC%E0%B3%86%E0%B2%82%E0%B2%97%E0%B2%B3%E0%B3%82%E0%B2%B0%E0%B3%81&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css" />
     <script>window.goatcounter = { path: (p) => "/portfolio" + p };</script>
     <script data-goatcounter="https://ritvikmahajan17.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   </head>
-  <body>
-    <!-- roughens the chalk circle and note -->
+  <body class="home">
+    <!-- ink roughening + the postmark, used by every stamp -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <filter id="chalk">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" />
+      <filter id="ink">
+        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="7" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" />
       </filter>
+      <defs>
+        <path id="pm-arc" d="M50 50 m-34 0 a34 34 0 1 1 68 0 a34 34 0 1 1 -68 0" />
+        <symbol id="postmark" viewBox="0 0 180 100">
+          <g fill="none" stroke="currentColor">
+            <circle cx="50" cy="50" r="44" stroke-width="2.6" />
+            <circle cx="50" cy="50" r="26" stroke-width="1.6" />
+            <path d="M100 30 q10 -7 20 0 t20 0 t20 0 t20 0" stroke-width="2.4" />
+            <path d="M100 44 q10 -7 20 0 t20 0 t20 0 t20 0" stroke-width="2.4" />
+            <path d="M100 58 q10 -7 20 0 t20 0 t20 0 t20 0" stroke-width="2.4" />
+            <path d="M100 72 q10 -7 20 0 t20 0 t20 0 t20 0" stroke-width="2.4" />
+          </g>
+          <text fill="currentColor" font-family="Archivo, sans-serif" font-size="9.6" font-weight="800" letter-spacing="1.6">
+            <textPath href="#pm-arc">BENGALURU · KARNATAKA · RM17.WORK ·</textPath>
+          </text>
+          <text id="pm-day" x="50" y="47" text-anchor="middle" fill="currentColor" font-family="Courier Prime, monospace" font-size="11" font-weight="700"></text>
+          <text id="pm-year" x="50" y="60" text-anchor="middle" fill="currentColor" font-family="Courier Prime, monospace" font-size="11" font-weight="700"></text>
+        </symbol>
+      </defs>
     </svg>
 
-    <div class="spread">
-      <main class="letter-page">
-        <header class="dateline">
-          <span id="today">Bengaluru</span>
-          <span class="where">rm17.work</span>
+    <!-- Plate 06, Kerala backwaters: "20 Indian halftone backgrounds", free to use -->
+    <div class="scene">
+      <div class="stage">
+        <div class="plate"></div>
+        <div class="scrim"></div>
+
+        <header class="masthead-box">
+          <p class="kicker at" style="--x: 620; --y: 84; --w: 560"><span class="today">Bengaluru</span><span>rm17.work</span></p>
+          <h1 class="name at" style="--x: 620; --y: 110"><span data-t="Ritvik">Ritvik</span><span data-t="Mahajan">Mahajan</span></h1>
         </header>
 
-        <h1><span>Ritvik</span><span>Mahajan</span></h1>
+        <p class="cue" aria-hidden="true">the letter</p>
 
-        <section class="letter">
-          <div>
-            <p class="intro">
-              I work at
-              <!-- McKinsey wordmark: Wikimedia Commons, public domain, trademark of McKinsey & Company -->
-              <img class="cutout" src="img/mckinsey.svg" width="389" height="120" alt="McKinsey &amp; Company" />
-              in Bengaluru.
-            </p>
-            <p class="intro">
-              On the side, I make
-              <a class="inline" data-goatcounter-click="click-things" href="things.html">a lot of things</a>, and write about how some of them work on
-              <a class="inline" data-goatcounter-click="click-blog" href="https://blog.rm17.work" target="_blank" rel="noopener">my blog</a>.
-            </p>
-          </div>
+        <main class="sheet">
+          <p class="dateline"><b lang="kn">ಬೆಂಗಳೂರು</b><span class="today-short"></span></p>
 
-          <!-- promotions, like LinkedIn: newest on top, dots joined by a line -->
-          <div class="path">
-            <p class="path-label">Role</p>
+          <section class="letter at" style="--x: 1206; --y: 96; --w: 360">
+            <div class="airmail">
+              <p>
+                I work at
+                <!-- McKinsey wordmark: Wikimedia Commons, public domain, trademark of McKinsey & Company -->
+                <img class="cutout" src="img/mckinsey.svg" width="389" height="120" alt="McKinsey &amp; Company" />
+                in Bengaluru.
+              </p>
+              <p>
+                On the side, I make
+                <a class="inline" data-goatcounter-click="click-things" href="things.html">a lot of things</a>, and write about how some of them work on
+                <a class="inline" data-goatcounter-click="click-blog" href="https://blog.rm17.work" target="_blank" rel="noopener">my blog</a>.
+              </p>
+              <dl class="facts">
+                <dt>Studied</dt>
+                <dd>Computer science, Thapar University</dd>
+                <dt>Age</dt>
+                <dd><b id="age">24</b></dd>
+              </dl>
+            </div>
+          </section>
+
+          <!-- promotions, newest on top; the rail draws up from the oldest -->
+          <section class="route at" style="--x: 752; --y: 340; --w: 310">
             <ol aria-label="Roles at McKinsey &amp; Company, newest first">
-              <li aria-current="step"><span class="when">Now</span> Software Engineer II</li>
-              <li><span class="when">2025</span> Software Engineer I</li>
-              <li><span class="when">2024</span> Junior Software Engineer</li>
+              <li aria-current="step"><span class="when">Now</span><span class="role">Software Engineer II</span></li>
+              <li><span class="when">2025</span><span class="role">Software Engineer I</span></li>
+              <li><span class="when">2024</span><span class="role">Junior Software Engineer</span></li>
             </ol>
-          </div>
+          </section>
 
-          <dl class="facts">
-            <dt>Studied</dt>
-            <dd>Computer science, Thapar University</dd>
-            <dt>Age</dt>
-            <dd id="age">24</dd>
-          </dl>
-        </section>
+          <!-- links as stamps; a clicked stamp gets postmarked (remembered in localStorage) -->
+          <nav class="stamps at" style="--x: 372; --y: 670" aria-label="Links">
+            <span class="note" aria-hidden="true">start here<svg viewBox="0 0 64 54"><path d="M4 8 C 28 2, 50 12, 56 38 M46 30 L56 41 L62 27" /></svg></span>
+            <a class="stamp-link resume reveal" id="resume" data-stamp="resume" data-goatcounter-click="click-resume" href="Ritvik_Mahajan_SWE_July_2026.pdf" target="_blank">
+              <span class="stamp-wrap"><span class="stamp"><span class="face" style="background-image: url(img/plates/thumb-16.webp)"><span class="val" aria-hidden="true">₹17</span></span><b>Resume</b></span></span>
+              <svg class="postmark" aria-hidden="true"><use href="#postmark" /></svg>
+            </a>
+            <a class="stamp-link small reveal" data-stamp="github" data-goatcounter-click="click-github" href="https://github.com/ritvikmahajan17/" target="_blank" rel="noopener">
+              <span class="stamp-wrap"><span class="stamp"><span class="face" style="background-image: url(img/plates/thumb-09.webp)"><span class="val" aria-hidden="true">₹5</span></span><b>GitHub</b></span></span>
+              <svg class="postmark" aria-hidden="true"><use href="#postmark" /></svg>
+            </a>
+            <a class="stamp-link small reveal" data-stamp="linkedin" data-goatcounter-click="click-linkedin" href="https://www.linkedin.com/in/ritvikmahajan17/" target="_blank" rel="noopener">
+              <span class="stamp-wrap"><span class="stamp"><span class="face" style="background-image: url(img/plates/thumb-02.webp)"><span class="val" aria-hidden="true">₹5</span></span><b>LinkedIn</b></span></span>
+              <svg class="postmark" aria-hidden="true"><use href="#postmark" /></svg>
+            </a>
+            <a class="stamp-link small reveal" data-stamp="leetcode" data-goatcounter-click="click-leetcode" href="https://www.leetcode.com/ritvikmahajan17/" target="_blank" rel="noopener">
+              <span class="stamp-wrap"><span class="stamp"><span class="face" style="background-image: url(img/plates/thumb-11.webp)"><span class="val" aria-hidden="true">₹5</span></span><b>LeetCode</b></span></span>
+              <svg class="postmark" aria-hidden="true"><use href="#postmark" /></svg>
+            </a>
+          </nav>
 
-        <ul class="links">
-          <li>
-            <span class="resume">
-              <a id="resume" data-goatcounter-click="click-resume" href="Ritvik_Mahajan_SWE_July_2026.pdf" target="_blank">Resume</a>
-              <svg class="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <path pathLength="1" d="M58 9 C 26 4, 2 22, 5 52 C 8 84, 52 96, 82 86 C 104 77, 101 30, 80 14 C 70 7, 54 6, 41 10" />
-                <path class="arrow" pathLength="1" d="M50 94 C 50 104, 52 112, 55 120" />
-              </svg>
-              <span class="note" aria-hidden="true">start here</span>
+          <!-- this year's running, from strava.json (written by tools/strava_stats.py); hidden until it loads -->
+          <a class="ticket-link at reveal" style="--x: 1290; --y: 726; --w: 274" data-goatcounter-click="click-strava" href="https://www.strava.com/athletes/191169905" target="_blank" rel="noopener" hidden>
+            <span class="tk-tilt">
+              <span class="tk-main">
+                <span class="tk-k"><span>Running</span><span id="s-year"></span></span>
+                <span class="tk-km"><b id="s-km"></b><span>km</span></span>
+                <span class="tk-sub"><span><span id="s-runs"></span> <em>runs</em></span><span><span id="s-hours"></span> <em>hours</em></span></span>
+              </span>
+              <span class="tk-stub"><b>Strava</b></span>
             </span>
-          </li>
-          <li><a data-goatcounter-click="click-github" href="https://github.com/ritvikmahajan17/" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a data-goatcounter-click="click-linkedin" href="https://www.linkedin.com/in/ritvikmahajan17/" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a data-goatcounter-click="click-leetcode" href="https://www.leetcode.com/ritvikmahajan17/" target="_blank" rel="noopener">LeetCode</a></li>
-        </ul>
-      </main>
-
-      <!-- Photo: Pexels 6740823, free under the Pexels License -->
-      <figure class="photo">
-        <img
-          src="img/kit.jpg"
-          width="1600"
-          height="1066"
-          alt="Workout kit laid out on a concrete floor: black trainers, a watch, resistance bands, a skipping rope, straps and a smoothie."
-        />
-
-        <!-- this year's running, from strava.json (written by tools/strava_stats.py); hidden until it loads -->
-        <a class="strava" data-goatcounter-click="click-strava" href="https://www.strava.com/athletes/191169905" target="_blank" rel="noopener" hidden>
-          <span class="r-head">Running, <span id="s-year"></span></span>
-          <span class="r-row"><span>Runs</span><i></i><span id="s-runs"></span></span>
-          <span class="r-row"><span>Time</span><i></i><span><span id="s-hours"></span> h</span></span>
-          <span class="r-total"><span>Total</span><b><span id="s-km"></span> km</b></span>
-          <span class="r-code" aria-hidden="true"></span>
-          <span class="strava-go">Follow on Strava</span>
-        </a>
-      </figure>
+          </a>
+        </main>
+      </div>
     </div>
 
     <script src="script.js"></script>
+    <script src="reveal.js"></script>
   </body>
 </html>

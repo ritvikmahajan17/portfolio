@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Global site tag (gtag.js) - Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2F30LMGPVR"></script>
     <script>
@@ -12,6 +12,14 @@
       }
       gtag("js", new Date());
       gtag("config", "G-2F30LMGPVR");
+    </script>
+    <script>
+      try {
+        if (!sessionStorage.getItem("arrived:/things") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          document.documentElement.classList.add("play");
+          sessionStorage.setItem("arrived:/things", "1");
+        }
+      } catch (e) {}
     </script>
 
     <title>Things I've made | Ritvik Mahajan</title>
@@ -30,84 +38,100 @@
     <meta property="og:image" content="https://s3.ap-south-1.amazonaws.com/rm17.work/favicon.ico" />
     <meta name="twitter:card" content="summary" />
     <link rel="shortcut icon" href="https://s3.ap-south-1.amazonaws.com/rm17.work/favicon.ico" type="image/x-icon" />
-    <meta name="theme-color" content="#3d3c3a" />
+    <meta name="theme-color" content="#5a3040" />
 
+    <link rel="preload" as="image" href="img/plates/plate-22.avif" type="image/avif" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Courier+Prime:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Courier+Prime:wght@400;700&family=Rozha+One&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/style.css" />
     <script>window.goatcounter = { path: (p) => "/portfolio" + p };</script>
     <script data-goatcounter="https://ritvikmahajan17.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   </head>
-  <body>
-    <main class="things-page">
-      <a class="back" href="index.html">&larr; Ritvik Mahajan</a>
+  <body class="things">
+    <!-- Plate 22, Varanasi at dusk: "20 Indian halftone backgrounds", free to use -->
+    <div class="scene">
+      <div class="stage">
+        <div class="plate"></div>
+        <div class="scrim"></div>
+        <header class="masthead-box">
+          <a class="back at" style="--x: 200; --y: 96" href="index.html">&larr; Ritvik Mahajan</a>
+          <h1 class="t-title at" style="--x: 200; --y: 180"><span data-t="Things">Things</span><span data-t="I've made">I've made</span></h1>
+          <p class="t-lede at" style="--x: 200; --y: 430; --w: 540">Apps, open source and small experiments, built on the side.</p>
+        </header>
+      </div>
+    </div>
 
-      <h1><span>Things</span><span>I've made</span></h1>
-      <p class="lede">Apps, open source and small experiments, built on the side.</p>
-
-      <!-- to add one: copy an <li class="thing"> block -->
-      <ul class="things">
-        <li class="thing">
+    <main class="sheet">
+      <!-- to add one: copy an <li class="card reveal"> block, set --img and a small --r tilt -->
+      <ul class="cards">
+        <li class="card reveal" style="--r: -0.6deg">
+          <div class="card-img" style="background-image: url(img/plates/thumb-12.webp)"><span class="card-no">No. 01</span></div>
           <h2>RunTitle</h2>
           <p>
             Renames your Strava runs from "Morning Run" to a short, funny title about what actually happened: a personal
             best, a streak, a hilly route, a 5 a.m. start. Free.
           </p>
-          <a data-goatcounter-click="click-runtitle" href="https://runtitle.club" target="_blank" rel="noopener">Try it</a>
+          <div class="addr"><span>runtitle.club</span><a class="cta" data-goatcounter-click="click-runtitle" href="https://runtitle.club" target="_blank" rel="noopener">Try it</a></div>
         </li>
-        <li class="thing">
+        <li class="card reveal" style="--r: 0.5deg">
+          <div class="card-img" style="background-image: url(img/plates/thumb-19.webp); --pos: center 30%"><span class="card-no">No. 02</span></div>
           <h2>BrandMyRace</h2>
           <p>
             Eleven sponsor spots on one race shirt at the Wipro Bengaluru Half Marathon. Brands bid, and the highest bid
             wears the spot for 21.1 km.
           </p>
-          <a data-goatcounter-click="click-brandmyrace" href="https://www.brandmyrace.com" target="_blank" rel="noopener">See the shirt</a>
+          <div class="addr"><span>brandmyrace.com</span><a class="cta" data-goatcounter-click="click-brandmyrace" href="https://www.brandmyrace.com" target="_blank" rel="noopener">See the shirt</a></div>
         </li>
-        <li class="thing">
+        <li class="card reveal" style="--r: -0.4deg">
+          <div class="card-img" style="background-image: url(img/plates/thumb-09.webp)"><span class="card-no">No. 03</span></div>
           <h2>IPLGraph</h2>
           <p>
             Every IPL innings, bowling spell and match, rated out of 10 and shown as one colour-coded chart per player
             and per team.
           </p>
-          <a data-goatcounter-click="click-iplgraph" href="https://iplgraph.co.in" target="_blank" rel="noopener">Explore</a>
+          <div class="addr"><span>iplgraph.co.in</span><a class="cta" data-goatcounter-click="click-iplgraph" href="https://iplgraph.co.in" target="_blank" rel="noopener">Explore</a></div>
         </li>
-        <li class="thing">
+        <li class="card reveal" style="--r: 0.6deg">
+          <div class="card-img" style="background-image: url(img/plates/thumb-03.webp)"><span class="card-no">No. 04</span></div>
           <h2>Boring</h2>
           <p>A streak counter that never resets and never congratulates you. It just tells you the truth about your own record.</p>
-          <a data-goatcounter-click="click-boring-app" href="https://boring-app.com" target="_blank" rel="noopener">See it</a>
+          <div class="addr"><span>boring-app.com</span><a class="cta" data-goatcounter-click="click-boring-app" href="https://boring-app.com" target="_blank" rel="noopener">See it</a></div>
         </li>
-        <li class="thing">
+        <li class="card reveal" style="--r: 0.4deg">
+          <div class="card-img" style="background-image: url(img/plates/thumb-17.webp); --pos: center 40%"><span class="card-no">No. 05</span></div>
           <h2>LiftLab</h2>
           <p>
             Tracks my lifting and running, works out how hard I'm training, and answers questions like "has my squat
             plateaued?". On the web, iPhone and Android.
           </p>
-          <a data-goatcounter-click="click-liftlog" href="https://lift-log-qvb5.onrender.com/#landing" target="_blank" rel="noopener">Open the app</a>
+          <div class="addr"><span>web · iOS · Android</span><a class="cta" data-goatcounter-click="click-liftlog" href="https://lift-log-qvb5.onrender.com/#landing" target="_blank" rel="noopener">Open the app</a></div>
         </li>
-        <li class="thing">
+        <li class="card reveal" style="--r: -0.6deg">
+          <div class="card-img" style="background-image: url(img/plates/thumb-11.webp); --pos: center 35%"><span class="card-no">No. 06</span></div>
           <h2>Disco button</h2>
           <p>A party button for the SButtons collection, made with plain CSS. It got featured in their special category.</p>
-          <a data-goatcounter-click="click-sbuttons" href="https://sbuttons.netlify.app/examples#disco-btn" target="_blank" rel="noopener">Press it</a>
+          <div class="addr"><span>sbuttons.netlify.app</span><a class="cta" data-goatcounter-click="click-sbuttons" href="https://sbuttons.netlify.app/examples#disco-btn" target="_blank" rel="noopener">Press it</a></div>
         </li>
-        <li class="thing">
+        <li class="card reveal" style="--r: 0.5deg">
+          <div class="card-img" style="background-image: url(img/plates/thumb-05.webp)"><span class="card-no">No. 07</span></div>
           <h2>Kiwix for Android</h2>
           <p>Kiwix lets you read Wikipedia with no internet. I moved part of its Android app from Java to Kotlin.</p>
-          <a data-goatcounter-click="click-kiwix-pr" href="https://github.com/kiwix/kiwix-android/pull/2254" target="_blank" rel="noopener">See the change</a>
+          <div class="addr"><span>kiwix · PR #2254</span><a class="cta" data-goatcounter-click="click-kiwix-pr" href="https://github.com/kiwix/kiwix-android/pull/2254" target="_blank" rel="noopener">See the change</a></div>
         </li>
-        <li class="thing">
+        <li class="card reveal" style="--r: -0.5deg">
+          <div class="card-img" style="background-image: url(img/plates/thumb-01.webp)"><span class="card-no">No. 08</span></div>
           <h2>This website</h2>
           <p>First built when I was 18, rebuilt a few times since. You're looking at the latest one.</p>
-          <a data-goatcounter-click="click-portfolio-code" href="https://github.com/ritvikmahajan17/portfolio" target="_blank" rel="noopener">See the code</a>
+          <div class="addr"><span>github · portfolio</span><a class="cta" data-goatcounter-click="click-portfolio-code" href="https://github.com/ritvikmahajan17/portfolio" target="_blank" rel="noopener">See the code</a></div>
         </li>
       </ul>
 
-      <p class="more">
-        More on <a class="inline" href="https://github.com/ritvikmahajan17/" target="_blank" rel="noopener">GitHub</a>.
-      </p>
+      <p class="more">More on <a class="inline" href="https://github.com/ritvikmahajan17/" target="_blank" rel="noopener">GitHub</a>.</p>
     </main>
+    <script src="reveal.js"></script>
   </body>
 </html>

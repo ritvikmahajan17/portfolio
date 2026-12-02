@@ -1,12 +1,42 @@
+/* rm17.work · "the page is the poster"
+   Halftone plates fill the window; content sits where each plate is empty.
+
+   Two layouts, one DOM:
+   - SCENE (wide windows, 1.55–2.15 : 1): the plate covers the window and
+     every overlay is placed in plate pixels (the PNG's 1672 × 941 grid)
+     with --x / --y, sized with var(--px). It moves and scales with the image.
+   - SHEET (everything else): the plate is fixed behind the first screen,
+     the name sits in its sky, and the rest scrolls up on paper. */
+
 :root {
-  --concrete: #3d3c3a;
-  --ink: #ecebe6; /* chalk white */
-  --faded: rgba(236, 235, 230, 0.6);
-  --rule: rgba(236, 235, 230, 0.18);
-  --orange: #f0572b; /* from the resistance bands in the photo */
-  --type: "Courier Prime", "Courier New", monospace;
-  --wood: "Archivo", "Arial Narrow", sans-serif;
+  --paper: #f2e6cc;
+  --card: #fbf4e4;
+  --ticket: #f3d9a4;
+  --ink: #1c2440;
+  --ink-2: #4a4f63;
+  --ink-3: #64604f;
+  --sky: #2a6562;
+  --sky-deep: #123634;
+  --sindoor: #c2451f;
+  --sindoor-ink: #a93a1c; /* sindoor as text: 4.8:1 on card */
+  --haldi: #e7a532;
+  --airmail: #2b4a8b;
+  --rule: rgba(28, 36, 64, 0.28);
+
+  --display: "Rozha One", "Times New Roman", serif;
+  --sans: "Archivo", system-ui, sans-serif;
+  --mono: "Courier Prime", "Courier New", monospace;
   --hand: "Nanum Pen Script", cursive;
+
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .24  0 0 0 0 .14  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --dots-sindoor: radial-gradient(circle, var(--sindoor) 0 38%, transparent 42%);
+  --dots-ink: radial-gradient(circle, rgba(28, 36, 64, 0.55) 0 32%, transparent 36%);
+  --dot-line: radial-gradient(circle, var(--sindoor) 0 1.1px, transparent 1.5px) 0 100% / 6px 6px repeat-x;
+
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1); /* settle */
+  --place: cubic-bezier(0.25, 1.25, 0.4, 1); /* paper set down, slight overshoot */
+
+  --px: 1px; /* one plate pixel; the scene layout redefines it */
 }
 
 * {
@@ -16,441 +46,1267 @@
 }
 
 html {
-  background: var(--concrete);
+  background: var(--sky);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* concrete: light and dark grit, and uneven patches, like the floor in the photo */
 body {
-  min-height: 100vh;
-  min-height: 100svh;
   color: var(--ink);
-  font: 400 clamp(15px, 0.45vw + 12.5px, 18px) / 1.6 var(--type);
-  background-color: var(--concrete);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.86  0 0 0 0 0.85  0 0 0 0 0.82  9 0 0 0 -5.7'/%3E%3C/filter%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08  0 0 0 0 0.08  0 0 0 0 0.08  -9 0 0 0 3.6'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url%28%23l%29' opacity='0.22'/%3E%3Crect width='300' height='300' filter='url%28%23d%29' opacity='0.55'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0045' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.62  0 0 0 0 0.61  0 0 0 0 0.59  0 0 0 0.8 -0.36'/%3E%3C/filter%3E%3Crect width='900' height='900' filter='url%28%23b%29'/%3E%3C/svg%3E");
-  background-size: 300px 300px, cover; /* grit tiles; the big patches stretch once, so no seams */
-  background-repeat: repeat, no-repeat;
-  background-attachment: scroll, fixed;
-  -webkit-font-smoothing: antialiased;
+  font-family: var(--sans);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 a:focus-visible {
-  outline: 2px dashed var(--orange);
-  outline-offset: 4px;
+  outline: 2px dashed var(--sindoor-ink);
+  outline-offset: 5px;
 }
 
-/* plain underlined links: in sentences, the links row, the things list */
-.inline,
-.links a,
-.thing a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.22em;
-}
-.links a,
-.thing a {
-  font-weight: 700;
-}
-.inline:hover,
-.links a:hover,
-.thing a:hover {
-  color: var(--orange);
-}
-
-/* big names, in chalk white: speckled where it didn't take on the grit */
-h1 {
-  font: 900 clamp(4rem, 9.8vw, 10.5rem) / 0.8 var(--wood);
-  font-stretch: 62%;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  color: var(--ink);
-  text-shadow: 0 0 1px rgba(236, 235, 230, 0.4);
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.32' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -16 0 0 0 11.6'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23s)'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.32' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -16 0 0 0 11.6'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23s)'/%3E%3C/svg%3E");
-  margin-left: -0.03em;
-}
-h1 span {
-  display: block;
-}
-h1 span + span {
-  margin-left: 0.5em; /* set by hand, not centred */
-}
-
-/* ---------- home: the letter on concrete, the kit photo beside it ---------- */
-
-.spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 47vw;
-  min-height: 100vh;
-  min-height: 100svh;
-}
-.photo {
-  margin: 0;
-  position: relative;
-  box-shadow: -1px 0 0 rgba(0, 0, 0, 0.35);
-}
-.photo img {
-  position: absolute;
+/* ── plate + scrim ─────────────────────────────────────────── */
+.plate {
+  position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 50%;
-  display: block;
+  z-index: -2;
+  background: var(--sky) center / cover no-repeat;
 }
 
-.letter-page {
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: clamp(24px, 5vh, 64px) clamp(22px, 5vw, 72px);
-  display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  gap: clamp(22px, 4vh, 48px);
-}
-.letter-page h1 {
-  align-self: end;
+.home .plate {
+  background-image: url(../img/plates/plate-06.webp);
+  background-image: image-set(url(../img/plates/plate-06.avif) type("image/avif"), url(../img/plates/plate-06.webp) type("image/webp"));
+  background-position: 64% center; /* keeps the houseboat whole on phones */
 }
 
-.dateline {
+.things .plate {
+  background-image: url(../img/plates/plate-22.webp);
+  background-image: image-set(url(../img/plates/plate-22.avif) type("image/avif"), url(../img/plates/plate-22.webp) type("image/webp"));
+  background-position: 24% center; /* open sky and the sun in portrait */
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 32, 32, 0.62), rgba(10, 32, 32, 0.2) 30%, transparent 46%);
+}
+
+.things .scrim {
+  background: linear-gradient(180deg, rgba(40, 18, 28, 0.62), rgba(40, 18, 28, 0.15) 36%, transparent 50%);
+}
+
+/* the scene and stage only exist as boxes in the scene layout */
+.scene,
+.stage {
+  display: contents;
+}
+
+/* ── kicker + name (in the sky, both layouts) ─────────────── */
+.kicker {
   display: flex;
   justify-content: space-between;
-  gap: 2ch;
-  color: var(--faded);
+  align-items: center;
+  font: 700 calc(17 * var(--px)) / 1 var(--sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--card);
+  padding-bottom: calc(12 * var(--px));
+  border-bottom: 1px solid rgba(251, 244, 228, 0.55);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-.letter {
-  display: grid;
-  grid-template-columns: minmax(0, 33rem);
-  gap: clamp(18px, 3vh, 28px);
+.name {
+  font: 400 calc(111 * var(--px)) / 0.86 var(--display);
+  color: var(--card);
+  isolation: isolate;
+  text-shadow: -1.5px 0 0 rgba(31, 93, 88, 0.6), 1.5px 1px 0 rgba(194, 69, 31, 0.5), 0 2px 24px rgba(10, 30, 30, 0.3);
 }
-.intro {
-  max-width: 33rem;
-  text-wrap: pretty;
+
+.name span {
+  position: relative;
+  display: block;
 }
-/* the McKinsey logo pasted into the sentence like a cut-out: white paper, a slight tilt, a shadow */
+
+.name span + span {
+  margin-left: 1.08em; /* steps right, past the palm crown */
+}
+
+/* the sindoor dot-screen plate, slightly off register */
+.name span::before,
+.t-title span::before {
+  content: attr(data-t);
+  position: absolute;
+  left: 0.045em;
+  top: 0.05em;
+  z-index: -1;
+  text-shadow: none;
+  background: var(--dots-sindoor) 0 0 / calc(8 * var(--px)) calc(8 * var(--px));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── route: roles on a rail line ──────────────────────────── */
+.route {
+  isolation: isolate;
+}
+
+.route ol {
+  position: relative;
+  padding-left: calc(42 * var(--px));
+}
+
+.route ol::before {
+  content: "";
+  position: absolute;
+  left: calc(9 * var(--px));
+  top: calc(12 * var(--px));
+  bottom: calc(30 * var(--px));
+  width: calc(12 * var(--px));
+  transform-origin: 50% 100%;
+  --rail: var(--ink);
+  background:
+    linear-gradient(90deg, var(--rail) 0 2px, transparent 2px calc(100% - 2px), var(--rail) calc(100% - 2px)),
+    repeating-linear-gradient(180deg, transparent 0 calc(5 * var(--px)), color-mix(in srgb, var(--rail) 60%, transparent) calc(5 * var(--px)) calc(7 * var(--px)));
+}
+
+.route li {
+  position: relative;
+  padding-bottom: calc(14 * var(--px));
+}
+
+.route li:last-child {
+  padding-bottom: 0;
+}
+
+.route li::before {
+  content: "";
+  position: absolute;
+  left: calc(-39 * var(--px));
+  top: calc(4 * var(--px));
+  width: calc(17 * var(--px));
+  height: calc(17 * var(--px));
+  border-radius: 50%;
+  background: var(--paper);
+  border: calc(3 * var(--px)) solid var(--ink);
+}
+
+.route li[aria-current]::before {
+  background: var(--haldi);
+  box-shadow: 0 0 0 calc(5 * var(--px)) rgba(231, 165, 50, 0.35);
+}
+
+.when {
+  display: block;
+  font: 700 calc(15 * var(--px)) / 1.1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+[aria-current] .when {
+  color: var(--sindoor-ink);
+}
+
+.role {
+  display: block;
+  margin-top: calc(3 * var(--px));
+  font: 600 calc(22 * var(--px)) / 1.15 var(--sans);
+  font-variation-settings: "wdth" 90;
+}
+
+[aria-current] .role {
+  font-weight: 800;
+}
+
+/* ── the letter (an airmail sheet in the scene) ───────────── */
+.airmail p {
+  font: 400 calc(21 * var(--px)) / 1.42 var(--sans);
+  font-variation-settings: "wdth" 94;
+}
+
+.airmail p + p {
+  margin-top: calc(8 * var(--px));
+}
+
 .cutout {
   display: inline-block;
-  width: 5.6em;
-  height: auto;
-  box-sizing: content-box;
-  padding: 0.45em 0.6em;
-  margin: 0 0.25em;
-  vertical-align: middle;
-  background: #fff;
-  transform: rotate(-2deg);
-  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.25), 4px 8px 14px rgba(0, 0, 0, 0.35);
-  clip-path: polygon(0 4%, 3% 0, 97% 2%, 100% 0, 99% 96%, 96% 100%, 2% 98%, 0 100%);
+  height: 1.08em;
+  width: auto;
+  vertical-align: -0.18em;
+  margin: 0 0.1em;
+  mix-blend-mode: multiply;
 }
-.intro + .intro {
-  margin-top: 1em;
+
+.inline {
+  font-weight: 700;
+  background: var(--dot-line);
+  padding-bottom: 4px;
+  transition: color 0.2s, background-size 0.25s;
+}
+
+.inline:hover {
+  color: var(--sindoor-ink);
+  background-size: 4px 6px;
 }
 
 .facts {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.15rem 2ch;
-}
-.facts dt {
-  color: var(--faded);
+  gap: calc(4 * var(--px)) calc(12 * var(--px));
+  margin-top: calc(14 * var(--px));
+  padding-top: calc(12 * var(--px));
+  border-top: 1px solid var(--rule);
 }
 
-/* promotions, like LinkedIn: newest on top, a dot per role, joined by a line */
-.path-label {
-  color: var(--faded);
-  margin-bottom: 0.5rem;
+.facts dt {
+  font: 700 calc(13 * var(--px)) / calc(24 * var(--px)) var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
 }
-.path ol {
-  list-style: none;
+
+.facts dd {
+  font: 600 calc(17 * var(--px)) / calc(24 * var(--px)) var(--sans);
+  font-variation-settings: "wdth" 92;
 }
-.path li {
+
+.facts dd b {
+  font: 400 calc(24 * var(--px)) / 1 var(--display);
+}
+
+/* ── stamps (links) ───────────────────────────────────────── */
+.stamps {
   position: relative;
-  padding: 0 0 0.45em 2.2ch;
-  line-height: 1.4;
-  color: var(--faded);
+  display: flex;
+  align-items: flex-end;
+  gap: calc(16 * var(--px));
+}
+
+.stamp-link {
+  position: relative;
+  display: block;
+}
+
+.stamp-wrap {
+  display: block;
+  filter: drop-shadow(0 1px 0 rgba(20, 30, 30, 0.3)) drop-shadow(0 calc(10 * var(--px)) calc(10 * var(--px)) rgba(8, 24, 24, 0.45));
+  transition: transform 0.28s var(--place);
+}
+
+/* perforated edge: real holes, so the shadow follows them */
+.stamp {
+  --s: calc(12 * var(--px));
+  display: flex;
+  flex-direction: column;
+  padding: calc(8 * var(--px));
+  background: var(--card);
+  -webkit-mask:
+    linear-gradient(#000 0 0) center / calc(100% - var(--s) * 0.66) calc(100% - var(--s) * 0.66) no-repeat,
+    radial-gradient(circle, transparent 0 calc(var(--s) * 0.27), #000 calc(var(--s) * 0.3)) calc(var(--s) / -2) calc(var(--s) / -2) / var(--s) var(--s);
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - var(--s) * 0.66) calc(100% - var(--s) * 0.66) no-repeat,
+    radial-gradient(circle, transparent 0 calc(var(--s) * 0.27), #000 calc(var(--s) * 0.3)) calc(var(--s) / -2) calc(var(--s) / -2) / var(--s) var(--s);
+}
+
+.face {
+  position: relative;
+  flex: 1;
+  border: 1px solid var(--ink);
+  background-position: center;
+  background-size: cover;
+}
+
+.val {
+  position: absolute;
+  top: calc(5 * var(--px));
+  right: calc(5 * var(--px));
+  background: var(--card);
+  color: var(--ink);
+  font: 400 calc(16 * var(--px)) / 1 var(--display);
+  padding: calc(3 * var(--px)) calc(5 * var(--px)) calc(1 * var(--px));
+  border: 1px solid var(--ink);
+}
+
+.stamp b {
+  display: block;
+  padding-top: calc(7 * var(--px));
+  font: 800 calc(15 * var(--px)) / 1 var(--sans);
+  font-variation-settings: "wdth" 80;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.resume .stamp {
+  width: calc(140 * var(--px));
+  height: calc(176 * var(--px));
+}
+
+.small .stamp {
+  width: calc(110 * var(--px));
+  height: calc(138 * var(--px));
+}
+
+.small:nth-child(3) .stamp-wrap {
+  transform: rotate(-2.5deg);
+}
+
+.small:nth-child(4) .stamp-wrap {
+  transform: rotate(1.5deg) translateY(calc(-4 * var(--px)));
+}
+
+.small:nth-child(5) .stamp-wrap {
+  transform: rotate(-1deg);
+}
+
+.stamp-link:hover .stamp-wrap,
+.stamp-link:focus-visible .stamp-wrap {
+  transform: translateY(calc(-8 * var(--px))) rotate(-3deg);
+}
+
+/* postmark = visited: it lands on click and stays */
+.postmark {
+  position: absolute;
+  z-index: 3;
+  width: calc(148 * var(--px));
+  height: calc(82 * var(--px));
+  left: calc(56 * var(--px));
+  top: calc(-14 * var(--px));
+  color: var(--sindoor);
+  pointer-events: none;
+  filter: url(#ink);
+  opacity: 0;
+  transform: rotate(-14deg);
+}
+
+.posted .postmark {
+  opacity: 0.92;
+  animation: thump 0.32s var(--place) both;
+}
+
+.posted .stamp-wrap {
+  animation: press 0.32s ease-out;
+}
+
+.posted.quiet .postmark,
+.posted.quiet .stamp-wrap {
+  animation: none;
+}
+
+.note {
+  position: absolute;
+  font: 400 calc(38 * var(--px)) / 1 var(--hand);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: rotate(-7deg);
+}
+
+.note svg {
+  position: absolute;
+  left: calc(128 * var(--px));
+  top: calc(16 * var(--px));
+  width: calc(64 * var(--px));
+  height: calc(54 * var(--px));
+  overflow: visible;
+}
+
+.note path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+/* ── Strava ticket: the number first, the stub tears on hover ─ */
+.ticket-link {
+  display: block;
+}
+
+.tk-tilt {
+  display: flex;
+  transform: rotate(3deg);
+  transition: transform 0.3s var(--place);
+  filter: drop-shadow(0 1px 0 rgba(20, 30, 30, 0.3)) drop-shadow(0 calc(14 * var(--px)) calc(14 * var(--px)) rgba(8, 24, 24, 0.45));
+}
+
+.ticket-link:hover .tk-tilt,
+.ticket-link:focus-visible .tk-tilt {
+  transform: rotate(1.5deg) translateY(calc(-6 * var(--px)));
+}
+
+.tk-main,
+.tk-stub {
+  --n: calc(9 * var(--px));
+  background: var(--grain), var(--ticket);
+}
+
+.tk-main {
+  flex: 1;
+  padding: calc(14 * var(--px)) calc(16 * var(--px)) calc(13 * var(--px)) calc(20 * var(--px));
+  -webkit-mask:
+    radial-gradient(circle var(--n) at 100% 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--n) at 100% 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--n) at 100% 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--n) at 100% 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+.tk-stub {
+  width: calc(50 * var(--px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 2px dashed rgba(28, 36, 64, 0.45);
+  transform-origin: 0 100%;
+  transition: transform 0.3s var(--place);
+  -webkit-mask:
+    radial-gradient(circle var(--n) at 0 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--n) at 0 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--n) at 0 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--n) at 0 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+.tk-stub b {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 800 calc(15 * var(--px)) / 1 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sindoor-ink);
   white-space: nowrap;
 }
-.path li:last-child {
-  padding-bottom: 0;
+
+.ticket-link:hover .tk-stub,
+.ticket-link:focus-visible .tk-stub {
+  transform: translateX(calc(4 * var(--px))) rotate(7deg);
 }
-.path li::before {
+
+.tk-k {
+  display: flex;
+  justify-content: space-between;
+  font: 700 calc(14 * var(--px)) / 1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding-bottom: calc(8 * var(--px));
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.tk-km {
+  display: flex;
+  align-items: baseline;
+  gap: calc(6 * var(--px));
+  margin-top: calc(8 * var(--px));
+}
+
+.tk-km b {
+  font: 400 calc(54 * var(--px)) / 1 var(--display);
+  letter-spacing: -0.01em;
+}
+
+.tk-km span {
+  font: 700 calc(18 * var(--px)) var(--mono);
+}
+
+.tk-sub {
+  display: flex;
+  gap: calc(14 * var(--px));
+  margin-top: calc(6 * var(--px));
+  font: 700 calc(16 * var(--px)) / 1 var(--mono);
+}
+
+.tk-sub em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* ════════════════════════════════════════════════════════════
+   SHEET LAYOUT (default: phones, tablets, odd window shapes)
+   ════════════════════════════════════════════════════════════ */
+.home,
+.things {
+  display: flow-root; /* stops the sheet's top margin collapsing through body */
+  position: relative;
+  min-height: 100svh;
+}
+
+.sheet {
+  position: relative;
+  margin-top: calc(100svh - 74px);
+  padding: 14px 22px 56px;
+  background: var(--grain), var(--paper);
+  color: var(--ink);
+}
+
+/* deckled top edge */
+.sheet::before {
   content: "";
   position: absolute;
   left: 0;
-  top: calc(0.7em - 4px);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--faded);
+  right: 0;
+  top: -13px;
+  height: 14px;
+  background: var(--paper);
+  -webkit-mask: radial-gradient(circle at 50% 100%, #000 7px, transparent 7.5px) 0 0 / 14px 14px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% 6px no-repeat;
+  mask: radial-gradient(circle at 50% 100%, #000 7px, transparent 7.5px) 0 0 / 14px 14px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% 6px no-repeat;
 }
-/* the line from this dot down to the next one */
-.path li:not(:last-child)::after {
+
+.sheet::after {
+  /* grab bar */
   content: "";
   position: absolute;
-  left: 3px;
-  top: calc(0.7em + 7px);
-  bottom: calc(-0.7em + 7px);
-  border-left: 2px solid var(--rule);
+  top: 14px;
+  left: 50%;
+  width: 44px;
+  height: 4px;
+  margin-left: -22px;
+  border-radius: 2px;
+  background: rgba(28, 36, 64, 0.25);
 }
-/* dates in the same orange chalk hand as "start here" */
-.path .when {
-  display: inline-block;
-  width: 2.6em; /* same width for every year, so the titles line up */
-  font: 400 1.3em / 1 var(--hand);
-  color: var(--orange);
-  transform: rotate(-3deg);
-  filter: url(#chalk);
+
+@media not all and (min-width: 1100px) and (min-aspect-ratio: 155/100) and (max-aspect-ratio: 215/100) {
+  .masthead-box {
+    position: absolute;
+    top: max(56px, calc(env(safe-area-inset-top) + 32px));
+    left: 22px;
+    right: 22px;
+    max-width: 620px;
+  }
+
+  .masthead-box .kicker {
+    font-size: 11px;
+  }
+
+  .masthead-box .name {
+    font-size: clamp(60px, 18vw, 128px);
+    margin-top: 20px;
+  }
+
+  .masthead-box .name span + span {
+    margin-left: 0.32em;
+  }
+
+  .masthead-box .name span::before {
+    background-size: 6px 6px;
+  }
+
+  .cue {
+    position: absolute;
+    top: calc(100svh - 160px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font: 400 26px / 1 var(--hand);
+    color: var(--card);
+    text-shadow: 0 0 2px rgba(6, 22, 22, 0.9), 0 0 10px rgba(6, 22, 22, 0.7);
+    pointer-events: none;
+  }
+
+  .cue::after {
+    content: "";
+    width: 1.5px;
+    height: 30px;
+    background: linear-gradient(var(--card), transparent);
+  }
+
+  .home .sheet > * {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .dateline {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 30px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--ink);
+    font: 400 13px var(--mono);
+    color: var(--ink-2);
+  }
+
+  .dateline b {
+    font: 600 18px "Noto Sans Kannada", var(--sans);
+    color: var(--ink);
+  }
+
+  .home .sheet .letter {
+    margin-top: 22px;
+  }
+
+  .home .sheet .airmail p {
+    font-size: 19px;
+    line-height: 1.45;
+  }
+
+  .home .sheet .facts {
+    margin-top: 22px;
+  }
+
+  .home .sheet .facts dd {
+    font-size: 16px;
+  }
+
+  .home .sheet .route {
+    margin-top: 30px;
+  }
+
+  .home .sheet .route::before {
+    content: "Route · McKinsey";
+    display: flex;
+    margin-bottom: 14px;
+    font: 700 11px / 1 var(--sans);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .home .sheet .when {
+    font-size: 13px;
+  }
+
+  .home .sheet .role {
+    font-size: 19px;
+  }
+
+  .home .sheet .stamps {
+    margin-top: 64px;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px 12px;
+  }
+
+  .home .sheet .resume {
+    flex-basis: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .home .sheet .resume .stamp {
+    width: 150px;
+    height: 188px;
+  }
+
+  .home .sheet .small .stamp {
+    width: 98px;
+    height: 122px;
+  }
+
+  .home .sheet .resume .postmark {
+    left: calc(50% + 18px);
+    top: -12px;
+    width: 130px;
+    height: 72px;
+  }
+
+  .home .sheet .small .postmark {
+    left: 34px;
+    width: 104px;
+    height: 58px;
+  }
+
+  .home .sheet .note {
+    left: max(0px, calc(50% - 190px));
+    top: -44px;
+    font-size: 30px;
+    color: var(--sindoor-ink);
+  }
+
+  .home .sheet .note svg {
+    left: 104px;
+    top: 12px;
+  }
+
+  .home .sheet .ticket-link {
+    margin-top: 44px;
+    padding-inline: 6px;
+  }
 }
-.path li[aria-current] {
+
+/* ════════════════════════════════════════════════════════════
+   SCENE LAYOUT (wide windows): the page is the plate
+   ════════════════════════════════════════════════════════════ */
+@media (min-width: 1100px) and (min-aspect-ratio: 155/100) and (max-aspect-ratio: 215/100) {
+  .home {
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .scene {
+    display: block;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+    background: var(--sky);
+  }
+
+  .stage {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: max(100cqw, 100cqh * 1672 / 941);
+    aspect-ratio: 1672 / 941;
+    container-type: inline-size;
+  }
+
+  .stage > * {
+    --px: calc(100cqi / 1672);
+  }
+
+  .plate,
+  .scrim {
+    position: absolute;
+    z-index: auto;
+  }
+
+  .plate,
+  .home .plate,
+  .things .plate {
+    background-size: 100% 100%;
+    background-position: center;
+  }
+
+  .home .scrim {
+    background:
+      linear-gradient(180deg, rgba(10, 32, 32, 0.58) 0, rgba(10, 32, 32, 0.3) 26%, rgba(10, 32, 32, 0) 50%),
+      radial-gradient(42% 30% at 54% 40%, rgba(10, 32, 32, 0.42), transparent 70%);
+  }
+
+  .things .scrim {
+    background: linear-gradient(180deg, rgba(40, 18, 28, 0.6), rgba(40, 18, 28, 0.15) 34%, rgba(40, 18, 28, 0) 46%);
+  }
+
+  .masthead-box,
+  .home .sheet {
+    display: contents;
+  }
+
+  .home .sheet::before,
+  .home .sheet::after {
+    display: none;
+  }
+
+  .cue,
+  .dateline {
+    display: none;
+  }
+
+  /* place anything with plate coordinates */
+  .at {
+    position: absolute;
+    left: calc(var(--x) / 1672 * 100%);
+    top: calc(var(--y) / 941 * 100%);
+    width: calc(var(--w) / 1672 * 100%);
+  }
+
+  /* route in cream on the sky, on its own shade */
+  .home .route {
+    color: var(--card);
+  }
+
+  .home .route::before {
+    content: "";
+    position: absolute;
+    inset: calc(-30 * var(--px)) calc(-46 * var(--px)) calc(-28 * var(--px)) calc(-40 * var(--px));
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(10, 32, 32, 0.78), rgba(10, 32, 32, 0.55) 55%, rgba(10, 32, 32, 0));
+    filter: blur(8px);
+  }
+
+  .home .route ol::before {
+    --rail: var(--card);
+  }
+
+  .home .route li::before {
+    background: var(--sky-deep);
+    border-color: var(--card);
+  }
+
+  .home .route li[aria-current]::before {
+    background: var(--haldi);
+    border-color: var(--haldi);
+  }
+
+  .home .when {
+    color: rgba(251, 244, 228, 0.85);
+  }
+
+  .home [aria-current] .when {
+    color: var(--haldi);
+  }
+
+  .home .role {
+    text-shadow: 0 1px 2px rgba(0, 20, 20, 0.5);
+  }
+
+  /* the letter becomes an airmail sheet laid on the cloud */
+  .home .airmail {
+    --b: calc(8 * var(--px));
+    border: var(--b) solid transparent;
+    padding: calc(22 * var(--px)) calc(24 * var(--px)) calc(20 * var(--px));
+    background:
+      var(--grain) padding-box,
+      linear-gradient(var(--card), var(--card)) padding-box,
+      repeating-linear-gradient(-45deg, var(--sindoor) 0 calc(14 * var(--px)), var(--card) 0 calc(21 * var(--px)), var(--airmail) 0 calc(35 * var(--px)), var(--card) 0 calc(42 * var(--px))) border-box;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 calc(18 * var(--px)) calc(30 * var(--px)) calc(-10 * var(--px)) rgba(8, 24, 24, 0.45);
+    transform: rotate(-1.2deg);
+  }
+
+  .home .note {
+    color: var(--card);
+    text-shadow: 0 0 2px rgba(6, 22, 22, 0.9), 0 0 8px rgba(6, 22, 22, 0.75), 0 0 18px rgba(6, 22, 22, 0.5);
+  }
+
+  .home .note path {
+    filter: drop-shadow(0 0 3px rgba(6, 22, 22, 0.85));
+  }
+
+  .home .stamp-link:focus-visible,
+  .home .ticket-link:focus-visible {
+    outline-color: var(--card);
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   THINGS
+   ════════════════════════════════════════════════════════════ */
+.back {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  background: var(--card);
+  color: var(--ink);
+  font: 700 calc(14 * var(--px)) var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: calc(10 * var(--px)) calc(15 * var(--px)) calc(9 * var(--px));
+  border: 1px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.back:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.t-title {
+  font: 400 calc(118 * var(--px)) / 0.86 var(--display);
+  color: var(--card);
+  isolation: isolate;
+  text-shadow: -1.5px 0 0 rgba(60, 30, 60, 0.55), 1.5px 1px 0 rgba(28, 36, 64, 0.5), 0 2px 22px rgba(30, 10, 20, 0.35);
+}
+
+.t-title span {
+  display: block;
+  position: relative;
+}
+
+.t-title span + span {
+  margin-left: 0.5em;
+}
+
+.t-title span::before {
+  background-image: var(--dots-ink);
+}
+
+.t-lede {
+  font: 600 calc(25 * var(--px)) / 1.35 var(--sans);
+  font-variation-settings: "wdth" 94;
   color: var(--ink);
 }
-.path li[aria-current]::before {
-  background: var(--orange);
-}
 
-
-.links {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 3ch;
-  padding-bottom: 2.4rem; /* room for the chalk note */
-}
-
-/* the one handmade moment: chalk circles the resume, once */
-.resume {
-  position: relative;
-  display: inline-block;
-}
-.ring {
-  position: absolute;
-  left: -22%;
-  top: -48%;
-  width: 144%;
-  height: 196%;
-  overflow: visible;
-  pointer-events: none;
-  filter: url(#chalk);
-}
-.ring path {
-  fill: none;
-  stroke: var(--orange);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-dasharray: 1 2; /* gap longer than the line, so an undrawn ring leaves no dot */
-  stroke-dashoffset: 1;
-  opacity: 0.85;
-  animation: draw 0.9s cubic-bezier(0.55, 0.1, 0.35, 1) 0.9s forwards;
-}
-.ring .arrow {
-  animation-delay: 1.75s;
-  animation-duration: 0.35s;
-}
-.note {
-  position: absolute;
-  left: 50%;
-  top: 128%;
-  white-space: nowrap;
-  font: 400 clamp(22px, 1.9vw, 28px) / 1 var(--hand);
-  color: var(--orange);
-  transform: rotate(-4deg);
-  filter: url(#chalk);
-  clip-path: inset(-40% 100% -40% 0);
-  animation: write 0.7s steps(10) 2.05s forwards;
-  pointer-events: none;
-}
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
+@media not all and (min-width: 1100px) and (min-aspect-ratio: 155/100) and (max-aspect-ratio: 215/100) {
+  /* sheet layout for things: the head sits in the sky */
+  .things .masthead-box .back {
+    font-size: 12px;
   }
-}
-@keyframes write {
-  to {
-    clip-path: inset(-40% 0 -40% 0);
+
+  .things .masthead-box .t-title {
+    margin-top: 28px;
+    font-size: clamp(64px, 17vw, 120px);
+  }
+
+  .things .masthead-box .t-title span + span {
+    margin-left: 0.3em;
+  }
+
+  .things .masthead-box .t-title span::before {
+    background-size: 6px 6px;
+  }
+
+  .things .masthead-box .t-lede {
+    margin-top: 20px;
+    max-width: 24ch;
+    font-size: 19px;
+  }
+
+  .things .sheet {
+    margin-top: 70svh;
+    padding: 34px 22px 64px;
   }
 }
 
-/* the Strava tag as a thermal run receipt: dotted leaders, a big total, a barcode, a torn bottom */
-.strava {
-  --tear: 5px;
-  position: absolute;
-  left: clamp(18px, 3vw, 44px);
-  bottom: clamp(18px, 4vh, 44px);
-  width: 11.5rem;
+.cards {
   display: grid;
-  gap: 0.05rem;
-  padding: 0.5rem 0.75rem calc(0.4rem + var(--tear));
-  background: #f6f4ee;
-  color: #1c1a17;
-  text-decoration: none;
-  font-size: 0.68em;
-  line-height: 1.25;
-  transform: rotate(-3deg);
-  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.22)) drop-shadow(6px 12px 14px rgba(0, 0, 0, 0.4));
-  /* torn zigzag bottom edge */
-  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tear)) 100%;
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tear)) 100%;
-  transition: transform 0.25s ease;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 34px 24px;
+  max-width: 1168px;
+  margin: 0 auto;
 }
-.strava:hover {
-  transform: rotate(-1.5deg) translateY(-3px);
-}
-.strava[hidden] {
-  display: none;
-}
-.r-head {
-  text-align: center;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding-bottom: 0.25rem;
-  margin-bottom: 0.1rem;
-  border-bottom: 1.5px dashed rgba(28, 26, 23, 0.45);
-}
-.r-row {
+
+.card {
   display: flex;
-  align-items: baseline;
-  gap: 0.6ch;
+  flex-direction: column;
+  padding: 9px 9px 14px;
+  background: var(--grain), var(--card);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05), 0 16px 26px -16px rgba(60, 40, 20, 0.55);
+  transform: rotate(var(--r, 0deg));
+  transition: transform 0.3s var(--place), box-shadow 0.3s;
 }
-.r-row i {
+
+.card:hover,
+.card:focus-within {
+  transform: rotate(0) translateY(-6px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05), 0 28px 36px -20px rgba(60, 40, 20, 0.6);
+}
+
+.card-img {
+  position: relative;
+  height: 140px;
+  background-position: var(--pos, center);
+  background-size: cover;
+}
+
+.card-no {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  font: 700 10px / 1 var(--mono);
+  letter-spacing: 0.12em;
+  background: var(--card);
+  padding: 4px 6px 3px;
+  border: 1px solid var(--ink);
+}
+
+.card h2 {
+  margin-top: 16px;
+  padding: 0 4px;
+  font: 400 25px / 1 var(--display);
+}
+
+.card p {
   flex: 1;
-  border-bottom: 2px dotted rgba(28, 26, 23, 0.4);
+  margin-top: 8px;
+  padding: 0 4px;
+  font: 400 14.5px / 1.5 var(--sans);
+  color: var(--ink-2);
 }
-/* runs and time get real numbers too, just smaller than the km */
-.r-row > span:last-child {
-  font: 900 1.25rem / 1 var(--wood);
-  font-stretch: 75%;
-  letter-spacing: -0.01em;
-}
-.r-total {
+
+.addr {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  border-top: 1.5px dashed rgba(28, 26, 23, 0.45);
-  margin-top: 0.15rem;
-  padding-top: 0.2rem;
-  font-weight: 700;
-}
-.r-total b {
-  font: 900 2.3rem / 0.9 var(--wood);
-  font-stretch: 75%;
-  letter-spacing: -0.01em;
-  color: #fc4c02; /* Strava orange */
-}
-.r-code {
-  height: 0.8rem;
-  margin: 0.25rem 0 0.1rem;
-  background: repeating-linear-gradient(90deg, #1c1a17 0 2px, #0000 2px 3px, #1c1a17 3px 4px, #0000 4px 7px, #1c1a17 7px 10px, #0000 10px 11px);
-  opacity: 0.85;
-}
-.strava-go {
-  text-align: center;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.22em;
-}
-.strava:hover .strava-go {
-  color: #fc4c02;
-}
-@media (prefers-reduced-motion: reduce) {
-  .strava {
-    transition: none;
-  }
-}
-
-/* ---------- things I've made ---------- */
-
-.things-page {
-  max-width: 60rem;
-  min-height: 100vh;
-  min-height: 100svh;
-  margin: 0 auto;
-  padding: clamp(28px, 6vh, 72px) clamp(22px, 5vw, 72px);
-}
-.back {
-  color: var(--faded);
-  text-decoration: none;
-}
-.back:hover {
-  color: var(--orange);
-}
-.things-page h1 {
-  font-size: clamp(3.4rem, 11vw, 8.5rem);
-  margin: clamp(36px, 8vh, 80px) 0 clamp(12px, 2vh, 20px);
-}
-.lede {
-  color: var(--faded);
-  max-width: 36rem;
-}
-.things {
-  list-style: none;
-  margin-top: clamp(32px, 6vh, 64px);
+  gap: 8px;
+  margin: 12px 4px 0;
+  padding-top: 9px;
   border-top: 1px solid var(--rule);
 }
-.thing {
-  display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto;
-  gap: 6px 3ch;
-  align-items: baseline;
-  padding: 1.3rem 0;
-  border-bottom: 1px solid var(--rule);
-}
-.thing h2 {
-  font: 800 1.5rem / 1.1 var(--wood);
-  font-stretch: 85%;
-  letter-spacing: -0.01em;
-}
-.thing p {
-  color: var(--faded);
-  max-width: 34rem;
-  text-wrap: pretty;
-}
-.thing a {
+
+.addr span {
+  font: 400 11.5px var(--mono);
+  color: var(--ink-3);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+
+.cta {
+  font: 800 12px / 1 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sindoor-ink);
+  white-space: nowrap;
+  padding-bottom: 5px;
+  background: var(--dot-line);
+}
+
+.cta::after {
+  content: " →";
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.card:hover .cta::after {
+  transform: translateX(3px);
+}
+
 .more {
-  color: var(--faded);
-  margin-top: 1.6rem;
+  margin-top: 44px;
+  text-align: center;
+  font: 400 17px var(--sans);
+  color: var(--ink-2);
+}
+
+@media (min-width: 1100px) and (min-aspect-ratio: 155/100) and (max-aspect-ratio: 215/100) {
+  .things .scene {
+    z-index: -1;
+  }
+
+  .things .masthead-box {
+    display: contents;
+  }
+
+  .things .sheet {
+    margin-top: 75svh;
+    padding: 40px 56px 72px;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   ARRIVAL: once per session (html.play, set in <head>)
+     veil + settle → hides the plate decoding, then it lands
+     register      → the dot plate drops into place
+     rail draws up → the career in order: 2024 → 2025 → now
+     paper last    → letter, stamps, ticket set down after text
+   ════════════════════════════════════════════════════════════ */
+.play body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--sky);
+  pointer-events: none;
+  animation: veil 0.9s ease-out both;
+}
+
+.play body.things::after {
+  background: #5a3040;
+}
+
+.play .plate {
+  animation: settle 1.8s var(--out) both;
+}
+
+.play .kicker,
+.play .back {
+  animation: fade 0.45s 0.2s ease-out both;
+}
+
+.play .name span,
+.play .t-title span {
+  animation: lift 0.7s 0.25s var(--out) both;
+}
+
+.play .name span + span,
+.play .t-title span + span {
+  animation-delay: 0.34s;
+}
+
+.play .name span::before,
+.play .t-title span::before {
+  animation: register 0.7s 0.45s var(--out) both;
+}
+
+.play .t-lede {
+  animation: fade 0.5s 0.55s ease-out both;
+}
+
+.play .sheet {
+  animation: rise 0.6s 0.6s var(--place) both;
+}
+
+@media (min-width: 1100px) and (min-aspect-ratio: 155/100) and (max-aspect-ratio: 215/100) {
+  .play .plate {
+    animation: none;
+  }
+
+  .play .stage {
+    animation: settle 1.8s var(--out) both;
+  }
+
+  .play .home .sheet {
+    animation: none;
+  }
+
+  .play .route ol::before {
+    animation: draw 0.5s 0.65s var(--out) both;
+  }
+
+  .play .route li {
+    animation: fade 0.3s ease-out both;
+  }
+
+  .play .route li::before {
+    animation: pop 0.3s var(--place) both;
+  }
+
+  .play .route li:nth-child(3),
+  .play .route li:nth-child(3)::before {
+    animation-delay: 0.7s;
+  }
+
+  .play .route li:nth-child(2),
+  .play .route li:nth-child(2)::before {
+    animation-delay: 0.85s;
+  }
+
+  .play .route li:nth-child(1),
+  .play .route li:nth-child(1)::before {
+    animation-delay: 1s;
+  }
+
+  .play .route li[aria-current]::before {
+    animation: pop 0.3s 1s var(--place) both, glow 1.1s 1.15s ease-out;
+  }
+
+  .play .letter {
+    animation: placed 0.55s 0.75s var(--place) both;
+  }
+
+  .play .stamps > a {
+    animation: rise 0.55s var(--place) both;
+  }
+
+  .play .stamps > a:nth-of-type(1) {
+    animation-delay: 0.95s;
+  }
+
+  .play .stamps > a:nth-of-type(2) {
+    animation-delay: 1.02s;
+  }
+
+  .play .stamps > a:nth-of-type(3) {
+    animation-delay: 1.09s;
+  }
+
+  .play .stamps > a:nth-of-type(4) {
+    animation-delay: 1.16s;
+  }
+
+  .play .note {
+    animation: fade 0.4s 1.3s ease-out both;
+  }
+
+  .play .ticket-link {
+    animation: dropped 0.6s 1.2s var(--place) both;
+  }
+}
+
+@keyframes veil {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes settle {
+  from { scale: 1.035; }
+  to { scale: 1; }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lift {
+  from { opacity: 0; transform: translateY(calc(14 * var(--px))); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes register {
+  from { opacity: 0; transform: translate(calc(7 * var(--px)), calc(-5 * var(--px))); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes draw {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+@keyframes glow {
+  40% { box-shadow: 0 0 0 calc(14 * var(--px)) rgba(231, 165, 50, 0.18); }
+}
+
+@keyframes placed {
+  from { opacity: 0; transform: translateY(calc(-16 * var(--px))) rotate(-2.5deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(calc(26 * var(--px))); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes dropped {
+  from { opacity: 0; transform: translateY(calc(-18 * var(--px))) rotate(6deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes thump {
+  0% { opacity: 0; transform: rotate(-14deg) scale(1.35); }
+  60% { opacity: 0.95; }
+  100% { opacity: 0.92; transform: rotate(-14deg) scale(1); }
+}
+
+@keyframes press {
+  40% { translate: 0 calc(3 * var(--px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ring path,
-  .note {
-    animation: none;
-  }
-  .ring path {
-    stroke-dashoffset: 0;
-  }
-  .note {
-    clip-path: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
-@media (max-width: 760px) {
-  .spread {
-    grid-template-columns: 1fr;
+/* ── scroll reveal (reveal.js): postcards, and stamps + ticket on the sheet ─ */
+@keyframes reveal {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.reveal-ready .things .reveal:not(.in) {
+  opacity: 0;
+}
+
+.reveal-ready .things .reveal.in:not(.now) {
+  animation: reveal 0.5s var(--out) both;
+}
+
+/* on the scene layout the arrival sequence already places them */
+@media not all and (min-width: 1100px) and (min-aspect-ratio: 155/100) and (max-aspect-ratio: 215/100) {
+  .reveal-ready .home .reveal:not(.in) {
+    opacity: 0;
   }
-  .photo {
-    order: -1;
-    height: 46vh;
-    height: 46svh;
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
-  }
-  .letter-page {
-    min-height: 0;
-    grid-template-rows: auto;
-  }
-  .letter-page h1 {
-    font-size: 22vw;
-  }
-  h1 span + span {
-    margin-left: 0.25em;
-  }
-  .dateline .where {
-    display: none;
-  }
-  .thing {
-    grid-template-columns: 1fr;
+
+  .reveal-ready .home .reveal.in:not(.now) {
+    animation: reveal 0.5s var(--out) both;
   }
 }

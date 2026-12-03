@@ -15,6 +15,20 @@ document.getElementById("resume").addEventListener("click", () => {
     gtag("event", "download_resume", { event_category: "resume", event_label: "resume_download" });
 });
 
+// the backwater ripple: a short pre-rendered loop over the picture's water (a live SVG filter was too slow on iPhones).
+// Phones only ever see the middle of the picture, so they get a cropped loop. None of it with reduced motion.
+const water = document.querySelector(".water video");
+if (water && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const scene = matchMedia("(min-width: 1100px) and (min-aspect-ratio: 155/100) and (max-aspect-ratio: 215/100)").matches;
+  const pic = document.querySelector(".pic").getBoundingClientRect();
+  const from = -pic.left / pic.width, to = from + innerWidth / pic.width;
+  const crop = !scene && from >= 0.4 && to <= 0.8; // the phone loop covers 40–80% of the width
+  water.classList.toggle("crop", crop);
+  water.src = `img/plates/plate-06-water-${scene ? "lg" : crop ? "phone" : "sm"}.mp4`;
+  water.addEventListener("playing", () => water.classList.add("on"), { once: true });
+  water.play().catch(() => {}); // e.g. Low Power Mode: the still picture stays
+}
+
 // a clicked stamp gets postmarked, and stays postmarked on later visits
 const KEY = "rm17-posted";
 let posted = [];

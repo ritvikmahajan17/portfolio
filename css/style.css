@@ -1271,30 +1271,48 @@ tr:nth-child(3) .rs {
 }
 
 /* ── always moving: the backwater ripples, sun glints catch, egrets cross the sky ──
-     all of it lives inside the picture, under the name and the paper (design/mock20) */
+     all of it lives inside the picture, under the name and the paper (design/mock20).
+     The ripple is a video of the water band (rendered from the mock's SVG filter, which
+     was too slow live on iPhones); it fades in once it plays, over the still picture. */
 .home .water {
   position: absolute;
   left: 0;
   top: 80cqh; /* the waterline, just under the houseboat's hull */
   width: 100%;
   height: 20cqh;
-  filter: url(#ripple-lg);
   -webkit-mask-image: linear-gradient(transparent, #000 2.5cqh);
   mask-image: linear-gradient(transparent, #000 2.5cqh);
 }
 
-.home .water i {
+.home .water video {
   position: absolute;
   left: 0;
   top: 0;
   width: 100%;
   height: 20cqh;
-  background-size: 100cqw 100cqh;
-  background-position: 0 100%;
+  object-fit: fill;
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
 }
 
-.home .water i + i {
+.home .water video.crop {
+  left: 40%;
+  width: 40%;
+}
+
+.home .water video.on {
+  opacity: 1;
+}
+
+/* the water below the picture (sheet only): a still reflection, then the band again */
+.home .water i {
   display: none;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 20cqh;
+  background-size: 100cqw 100cqh;
+  background-position: 0 100%;
 }
 
 .home .glints i {
@@ -1306,7 +1324,6 @@ tr:nth-child(3) .rs {
   border-radius: 50%;
   background: #fff3d6;
   opacity: 0;
-  mix-blend-mode: screen;
   animation: glint 7s var(--d) ease-in-out infinite;
 }
 
@@ -1370,20 +1387,21 @@ tr:nth-child(3) .rs {
 
   .home .water {
     height: 60cqh;
-    filter: url(#ripple);
   }
 
-  .home .water i + i {
+  /* the moving reflection, mirrored by the compositor (no Firefox: the still one shows) */
+  .home .water video {
+    -webkit-box-reflect: below;
+  }
+
+  .home .water i {
     display: block;
+    top: 40cqh;
   }
 
-  .home .water i:nth-child(2) {
+  .home .water i:first-of-type {
     top: 20cqh;
     scale: 1 -1;
-  }
-
-  .home .water i:nth-child(3) {
-    top: 40cqh;
   }
 
   .home .glints i {
@@ -1402,7 +1420,7 @@ tr:nth-child(3) .rs {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home .water,
+  .home .water video,
   .home .glints,
   .home .flock {
     display: none;

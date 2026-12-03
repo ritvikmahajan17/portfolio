@@ -274,7 +274,18 @@ tr:nth-child(3) .rs {
   transform: rotate(-13deg);
 }
 
-/* ── the letter (an airmail sheet in the scene) ───────────── */
+/* ── the letter: an airmail sheet laid on the picture ────────── */
+.home .airmail {
+  border: calc(8 * var(--px)) solid transparent;
+  padding: calc(22 * var(--px)) calc(24 * var(--px)) calc(20 * var(--px));
+  background:
+    var(--grain) padding-box,
+    linear-gradient(var(--card), var(--card)) padding-box,
+    repeating-linear-gradient(-45deg, var(--sindoor) 0 calc(14 * var(--px)), var(--card) 0 calc(21 * var(--px)), var(--airmail) 0 calc(35 * var(--px)), var(--card) 0 calc(42 * var(--px))) border-box;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 calc(18 * var(--px)) calc(30 * var(--px)) calc(-10 * var(--px)) rgba(8, 24, 24, 0.45);
+  transform: rotate(-1.2deg);
+}
+
 .airmail p {
   font: 400 calc(21 * var(--px)) / 1.42 var(--sans);
   font-variation-settings: "wdth" 94;
@@ -471,6 +482,21 @@ tr:nth-child(3) .rs {
   stroke: currentColor;
   stroke-width: 2.6;
   stroke-linecap: round;
+}
+
+/* the note is handwriting on the picture, so it carries its own halo */
+.home .note {
+  color: var(--card);
+  text-shadow: 0 0 2px rgba(6, 22, 22, 0.9), 0 0 8px rgba(6, 22, 22, 0.75), 0 0 18px rgba(6, 22, 22, 0.5);
+}
+
+.home .note path {
+  filter: drop-shadow(0 0 3px rgba(6, 22, 22, 0.85));
+}
+
+.home .stamp-link:focus-visible,
+.home .ticket-link:focus-visible {
+  outline-color: var(--card);
 }
 
 /* ── Strava ticket: the number first, the stub tears on hover ─ */
@@ -670,38 +696,34 @@ tr:nth-child(3) .rs {
     background: linear-gradient(var(--card), transparent);
   }
 
+  /* the poster stays: no paper sheet, the pieces scroll up over the picture */
+  .home .sheet {
+    margin-top: calc(100svh - 96px); /* the letter's top edge peeks in */
+    padding: 0 14px 96px;
+    background: none;
+  }
+
+  .home .sheet::before,
+  .home .sheet::after {
+    display: none;
+  }
+
   .home .sheet > * {
-    max-width: 560px;
+    max-width: 520px;
     margin-inline: auto;
   }
 
-  .dateline {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-top: 30px;
-    padding-bottom: 10px;
-    border-bottom: 1.5px solid var(--ink);
-    font: 400 13px var(--mono);
-    color: var(--ink-2);
-  }
-
-  .dateline b {
-    font: 600 18px "Noto Sans Kannada", var(--sans);
-    color: var(--ink);
-  }
-
-  .home .sheet .letter {
-    margin-top: 22px;
+  .home .sheet .airmail {
+    padding: 20px 20px 18px;
   }
 
   .home .sheet .airmail p {
-    font-size: 19px;
+    font-size: 18px;
     line-height: 1.45;
   }
 
   .home .sheet .facts {
-    margin-top: 22px;
+    margin-top: 18px;
   }
 
   .home .sheet .facts dd {
@@ -709,7 +731,8 @@ tr:nth-child(3) .rs {
   }
 
   .home .sheet .svc {
-    margin-top: 34px;
+    margin-top: 64px;
+    padding-inline: 6px;
   }
 
   .svc-page {
@@ -750,7 +773,7 @@ tr:nth-child(3) .rs {
   }
 
   .home .sheet .stamps {
-    margin-top: 64px;
+    margin-top: 120px;
     justify-content: center;
     flex-wrap: wrap;
     gap: 16px 12px;
@@ -789,7 +812,6 @@ tr:nth-child(3) .rs {
     left: max(0px, calc(50% - 190px));
     top: -44px;
     font-size: 30px;
-    color: var(--sindoor-ink);
   }
 
   .home .sheet .note svg {
@@ -798,7 +820,7 @@ tr:nth-child(3) .rs {
   }
 
   .home .sheet .ticket-link {
-    margin-top: 44px;
+    margin-top: 72px;
     padding-inline: 6px;
   }
 }
@@ -869,8 +891,7 @@ tr:nth-child(3) .rs {
     display: none;
   }
 
-  .cue,
-  .dateline {
+  .cue {
     display: none;
   }
 
@@ -882,32 +903,6 @@ tr:nth-child(3) .rs {
     width: calc(var(--w) / 1672 * 100%);
   }
 
-  /* the letter becomes an airmail sheet laid on the cloud */
-  .home .airmail {
-    --b: calc(8 * var(--px));
-    border: var(--b) solid transparent;
-    padding: calc(22 * var(--px)) calc(24 * var(--px)) calc(20 * var(--px));
-    background:
-      var(--grain) padding-box,
-      linear-gradient(var(--card), var(--card)) padding-box,
-      repeating-linear-gradient(-45deg, var(--sindoor) 0 calc(14 * var(--px)), var(--card) 0 calc(21 * var(--px)), var(--airmail) 0 calc(35 * var(--px)), var(--card) 0 calc(42 * var(--px))) border-box;
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 calc(18 * var(--px)) calc(30 * var(--px)) calc(-10 * var(--px)) rgba(8, 24, 24, 0.45);
-    transform: rotate(-1.2deg);
-  }
-
-  .home .note {
-    color: var(--card);
-    text-shadow: 0 0 2px rgba(6, 22, 22, 0.9), 0 0 8px rgba(6, 22, 22, 0.75), 0 0 18px rgba(6, 22, 22, 0.5);
-  }
-
-  .home .note path {
-    filter: drop-shadow(0 0 3px rgba(6, 22, 22, 0.85));
-  }
-
-  .home .stamp-link:focus-visible,
-  .home .ticket-link:focus-visible {
-    outline-color: var(--card);
-  }
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -1110,7 +1105,7 @@ tr:nth-child(3) .rs {
    ARRIVAL: once per session (html.play, set in <head>)
      veil + settle → hides the plate decoding, then it lands
      register      → the dot plate drops into place
-     rail draws up → the career in order: 2024 → 2025 → now
+     register      → its rubber stamps go down in order: 2024 → 2025 → now
      paper last    → letter, stamps, ticket set down after text
    ════════════════════════════════════════════════════════════ */
 .play body::after {
@@ -1209,6 +1204,64 @@ tr:nth-child(3) .rs {
   }
 }
 
+/* ── phone poster: motion tied to the scroll, not the clock ──
+     the picture sinks a little slower than the page (parallax),
+     a wash builds so the paper reads, the name recedes and fades.
+     Browsers without scroll timelines get the still version. */
+@media not all and (min-width: 1100px) and (min-aspect-ratio: 155/100) and (max-aspect-ratio: 215/100) {
+  @supports (animation-timeline: scroll()) {
+    .home .plate {
+      bottom: -12svh;
+      animation: sink linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .play .home .plate {
+      animation: settle 1.8s var(--out) both, sink linear both;
+      animation-timeline: auto, scroll(root);
+    }
+
+    .home .scrim::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 26, 26, 0.5);
+      animation: wash linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 85svh;
+    }
+
+    .home .masthead-box {
+      animation: recede linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 75svh;
+    }
+
+    .home .cue {
+      animation: gone linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 140px;
+    }
+  }
+}
+
+@keyframes sink {
+  to { translate: 0 -12svh; }
+}
+
+@keyframes wash {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes recede {
+  to { translate: 0 26svh; opacity: 0; }
+}
+
+@keyframes gone {
+  to { opacity: 0; }
+}
+
 /* rubber stamps go down one by one on every load, not just the first visit */
 @media (min-width: 1100px) and (min-aspect-ratio: 155/100) and (max-aspect-ratio: 215/100) {
   .rs {
@@ -1290,6 +1343,11 @@ tr:nth-child(3) .rs {
 }
 
 /* ── scroll reveal (reveal.js): postcards; stamps, ticket and register on the sheet ─ */
+@keyframes set-down {
+  from { opacity: 0; translate: 0 28px; rotate: 2deg; }
+  to { opacity: 1; translate: 0 0; rotate: 0deg; }
+}
+
 @keyframes reveal {
   from { opacity: 0; translate: 0 8px; }
   to { opacity: 1; translate: 0 0; }
@@ -1309,8 +1367,9 @@ tr:nth-child(3) .rs {
     opacity: 0;
   }
 
+  /* paper is set down: it lifts in and its tilt settles */
   .reveal-ready .home .reveal.in:not(.now) {
-    animation: reveal 0.5s var(--out) both;
+    animation: set-down 0.8s var(--out) both;
   }
 
   /* on the sheet the stamps wait until the register is in view */

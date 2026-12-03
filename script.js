@@ -2,7 +2,6 @@
 const now = new Date();
 const today = now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 document.querySelector(".today").textContent = "Bengaluru, " + today;
-document.querySelector(".today-short").textContent = today;
 document.getElementById("pm-day").textContent = now.toLocaleDateString("en-GB", { day: "2-digit", month: "short" }).toUpperCase();
 document.getElementById("pm-year").textContent = now.getFullYear();
 

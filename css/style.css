@@ -306,10 +306,10 @@ tr:nth-child(3) .rs {
 
 .cutout {
   display: inline-block;
-  height: 1.08em;
+  height: 1.7em; /* two-line wordmark: each line about the text's size */
   width: auto;
-  vertical-align: -0.18em;
-  margin: 0 0.1em;
+  vertical-align: -0.55em;
+  margin: -0.3em 0.1em; /* the extra height doesn't push the lines apart */
   mix-blend-mode: multiply;
 }
 
@@ -961,6 +961,12 @@ tr:nth-child(3) .rs {
   font: 600 calc(25 * var(--px)) / 1.35 var(--sans);
   font-variation-settings: "wdth" 94;
   color: var(--ink);
+  /* paper label, like .back, so it reads over sky or monastery */
+  width: fit-content;
+  background: var(--card);
+  padding: calc(12 * var(--px)) calc(18 * var(--px));
+  border: 1px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
 }
 
 @media not all and (min-width: 1100px) and (min-aspect-ratio: 155/100) and (max-aspect-ratio: 215/100) {
@@ -989,7 +995,7 @@ tr:nth-child(3) .rs {
   }
 
   .things .sheet {
-    margin-top: 70svh;
+    margin-top: calc(100svh - 74px);
     padding: 34px 22px 64px;
   }
 }
@@ -1105,7 +1111,7 @@ tr:nth-child(3) .rs {
   }
 
   .things .sheet {
-    margin-top: 75svh;
+    margin-top: calc(100svh - 74px);
     padding: 40px 56px 72px;
   }
 }
@@ -1277,9 +1283,9 @@ tr:nth-child(3) .rs {
 .home .water {
   position: absolute;
   left: 0;
-  top: 80cqh; /* the waterline, just under the houseboat's hull */
+  top: 70cqh; /* the far bank's edge; the loop keeps the hull, shore and flowers still */
   width: 100%;
-  height: 20cqh;
+  height: 30cqh;
   -webkit-mask-image: linear-gradient(transparent, #000 2.5cqh);
   mask-image: linear-gradient(transparent, #000 2.5cqh);
 }
@@ -1289,15 +1295,22 @@ tr:nth-child(3) .rs {
   left: 0;
   top: 0;
   width: 100%;
-  height: 20cqh;
+  height: 30cqh;
   object-fit: fill;
   opacity: 0;
   transition: opacity 0.8s ease-out;
+  /* only the open water comes from the video; hull, shore and flowers stay the crisp still */
+  -webkit-mask: url(../img/plates/plate-06-water-mask.png) 0 0 / 100% 100% no-repeat;
+  mask: url(../img/plates/plate-06-water-mask.png) 0 0 / 100% 100% no-repeat;
 }
 
 .home .water video.crop {
   left: 40%;
   width: 40%;
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-position: 66.667% 0; /* the mask's 40–80% slice */
+  mask-position: 66.667% 0;
 }
 
 .home .water video.on {
@@ -1386,7 +1399,7 @@ tr:nth-child(3) .rs {
   }
 
   .home .water {
-    height: 60cqh;
+    height: 70cqh;
   }
 
   /* the moving reflection, mirrored by the compositor (no Firefox: the still one shows) */
@@ -1396,11 +1409,11 @@ tr:nth-child(3) .rs {
 
   .home .water i {
     display: block;
-    top: 40cqh;
+    top: 50cqh;
   }
 
   .home .water i:first-of-type {
-    top: 20cqh;
+    top: 30cqh;
     scale: 1 -1;
   }
 
